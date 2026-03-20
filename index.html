@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vanilla CSS Calculator</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="calculator">
+        <div class="display" id="display">0</div>
+        
+        <div class="buttons">
+            <button class="clear" onclick="clearDisplay()">AC</button>
+            <button class="operator" onclick="deleteLast()">DEL</button>
+            <button class="operator" onclick="appendChar('/')">÷</button>
+            
+            <button onclick="appendChar('7')">7</button>
+            <button onclick="appendChar('8')">8</button>
+            <button onclick="appendChar('9')">9</button>
+            <button class="operator" onclick="appendChar('*')">×</button>
+            
+            <button onclick="appendChar('4')">4</button>
+            <button onclick="appendChar('5')">5</button>
+            <button onclick="appendChar('6')">6</button>
+            <button class="operator" onclick="appendChar('-')">−</button>
+            
+            <button onclick="appendChar('1')">1</button>
+            <button onclick="appendChar('2')">2</button>
+            <button onclick="appendChar('3')">3</button>
+            <button class="operator" onclick="appendChar('+')">+</button>
+            
+            <button onclick="appendChar('0')">0</button>
+            <button onclick="appendChar('.')">.</button>
+            <button class="equal" onclick="calculate()">=</button>
+        </div>
+    </div>
+
+    <script>
+        const display = document.getElementById('display');
+        let currentExpression = '';
+
+        function updateScreen() {
+            display.innerText = currentExpression || '0';
+        }
+
+        function appendChar(char) {
+            currentExpression += char;
+            updateScreen();
+        }
+
+        function clearDisplay() {
+            currentExpression = '';
+            updateScreen();
+        }
+
+        function deleteLast() {
+            currentExpression = currentExpression.slice(0, -1);
+            updateScreen();
+        }
+
+        function calculate() {
+            try {
+                // Safely evaluate the math string
+                const result = new Function('return ' + currentExpression)();
+                
+                // Catch dividing by zero or weird inputs
+                if (!isFinite(result) || isNaN(result)) {
+                    throw new Error('Invalid');
+                }
+                
+                // Rounding to fix floating point math issues (like 0.1 + 0.2 = 0.300000000004)
+                currentExpression = String(Math.round(result * 100000000) / 100000000);
+                updateScreen();
+            } catch (e) {
+                display.innerText = 'Error';
+                currentExpression = '';
+                setTimeout(updateScreen, 1200); // Clear error after 1.2 seconds
+            }
+        }
+    </script>
+</body>
+</html>
